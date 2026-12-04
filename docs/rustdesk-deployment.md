@@ -33,6 +33,7 @@ WinRM, никогда по `C$`/WMI — тот путь остаётся иск�
 ```bash
 REMOTE_ACCESS_ENABLED=true
 RUSTDESK_API_URL=http://10.10.99.24:21114
+RUSTDESK_CLIENT_API_URL=https://10.10.99.24:21120
 RUSTDESK_ADMIN_USERNAME=infrascope        # сервисная учётка консоли
 RUSTDESK_ADMIN_PASSWORD=...               # её пароль
 RUSTDESK_ID_SERVER=10.10.99.24
@@ -47,6 +48,11 @@ RUSTDESK_INSTALLER_VERSION=1.4.9
 RUSTDESK_INSTALLER_SHA256=...             # sha256sum скачанного MSI
 RUSTDESK_PACKAGE_DIR=/var/lib/infrascope/rustdesk
 ```
+
+`RUSTDESK_API_URL` используется backend для доступа к консоли.
+`RUSTDESK_CLIENT_API_URL` попадает в конфигурацию RustDesk при раскатке
+и в оффлайн-пакет. На клиентских ПК должен быть доверен внутренний
+центр сертификации HTTPS-прокси.
 
 Положить инсталлятор и смонтировать каталог в контейнер `backend`:
 

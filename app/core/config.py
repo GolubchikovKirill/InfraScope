@@ -1,4 +1,6 @@
-from pydantic import PostgresDsn, PrivateAttr, computed_field, model_validator
+from typing import Annotated
+
+from pydantic import AnyUrl, PostgresDsn, PrivateAttr, UrlConstraints, computed_field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _PLACEHOLDERS = {"changethis", "change_me", "change-me", "change me"}
@@ -194,6 +196,10 @@ class Settings(BaseSettings):
     # client rollout that endpoints pull (docs/rustdesk-v2-plan.md).
     REMOTE_ACCESS_ENABLED: bool = False
     RUSTDESK_API_URL: str = "http://10.10.99.24:21114"
+    # The desktop client receives the TLS endpoint. The backend keeps its internal API URL.
+    RUSTDESK_CLIENT_API_URL: Annotated[AnyUrl, UrlConstraints(allowed_schemes=["https"], host_required=True)] = AnyUrl(
+        "https://10.10.99.24:21120"
+    )
     # One console token opens both API surfaces: the client API reads it from
     # `Authorization: Bearer`, the admin API from `api-token`. Same row in the
     # console's `user_tokens` table - we send both headers on every call.

@@ -4,6 +4,8 @@ than `admin_token`/`user_token`) and the operator-facing /devices list."""
 
 import asyncio
 
+from pydantic import AnyUrl
+
 from app.core.config import settings
 from app.domains.remote_access import service
 
@@ -15,7 +17,9 @@ def _configure_deploy(monkeypatch) -> None:
 
 def test_deploy_config_served_when_the_caller_is_the_device_itself(client, db_session, monkeypatch):
     _configure_deploy(monkeypatch)
-    service.ensure_device(db_session, hostname="VNA-MGR-501", permanent_password="kentdful")
+    dev = service.ensure_device(db_session, hostname="VNA-MGR-501", permanent_password="kentdful")
+    monkeypatch.setattr(settings, "RUSTDESK_API_URL", "http://console.internal:21114")
+    monkeypatch.setattr(settings, "RUSTDESK_CLIENT_API_URL", AnyUrl("https://proxy.internal:21120/"))
     # no console history yet (last_ip unset) - falls through to the DNS lookup
     monkeypatch.setattr(service.deployment, "_resolve_hostname_ip", lambda h: "10.10.99.51")
 
@@ -26,6 +30,8 @@ def test_deploy_config_served_when_the_caller_is_the_device_itself(client, db_se
     )
     assert resp.status_code == 200
     assert resp.json()["permanent_password"] == "kentdful"
+    assert resp.json()["api_server"] == "https://proxy.internal:21120"
+    assert service.package_config(dev)["api_server"] == "https://proxy.internal:21120"
 
 
 def test_deploy_config_refused_when_the_caller_is_a_different_machine(client, db_session, monkeypatch):
